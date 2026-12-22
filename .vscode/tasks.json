@@ -1,0 +1,97 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Packs the compiled classes (build/classes) into build/stage/engine/engine.jar,
+      // with com.example.engine.Main as the class that "java -jar" starts.
+      // Run by the "Extension Pack for Java" (the same as Export Jar in the Java Projects view).
+      // Note: The extension's own JDK is used for compiling, not the JDK in downloads.
+      "label": "Build engine JAR",
+      "type": "java (buildArtifact)",  // the JAR-packing command itself
+      "mainClass": "com.example.engine.Main",
+      "targetPath": "${workspaceFolder}/build/stage/engine/engine.jar",
+      "elements": ["${compileOutput}"],  // include only my compiled classes (no library JARs are used)
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      // Packages python/main.py into build/stage/App.exe and build/stage/lib:
+      // 1. Runs the "PyInstaller" task, which writes the app to build/work/dist/App.
+      // 2. Replaces the stage's App.exe and lib with the new ones (App.exe is overwritten, but lib is first deleted to prevent a merge with its previous version)
+      // 3. Deletes build/work, which is no longer needed.
+      "label": "Build App.exe",
+      "dependsOn": ["PyInstaller"],
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference = 'Stop'; Remove-Item -Recurse -Force build\\stage\\lib -ErrorAction SilentlyContinue; Copy-Item -Recurse -Force build\\work\\dist\\App\\* build\\stage; Remove-Item -Recurse -Force build\\work"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      // Step 1 of "Build App.exe": PyInstaller writes the app to build/work/dist/App.
+      // (It deletes its output folder first, so it cannot write into build/stage directly.)
+      "label": "PyInstaller",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m", "PyInstaller",
+        "--noconfirm",  // overwrite the previous output without asking (delete previous --distpath folder)
+        "--clean",      // ignore PyInstaller's cache from earlier builds
+        "--name", "App",
+        "--paths", "${workspaceFolder}\\python",  // where main.py's imports are found
+        "--contents-directory", "lib",
+        "--distpath", "${workspaceFolder}\\build\\work\\dist",
+        "--workpath", "${workspaceFolder}\\build\\work\\pyinstaller",
+        "--specpath", "${workspaceFolder}\\build\\work",
+        "${workspaceFolder}\\python\\main.py"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      // Compiles native/engine_stub.cpp into build/stage/engine/engine.dll,
+      // using the g++ and JDK 8 headers in the downloads folder.
+      "label": "Build stub DLL",
+      "type": "process",
+      "command": "${workspaceFolder}\\downloads\\winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3\\mingw64\\bin\\g++.exe",
+      "args": [
+        "-shared",
+        "-static",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-I${workspaceFolder}\\downloads\\OpenJDK8U-jdk_x64_windows_hotspot_8u514b01\\jdk8u514-b01\\include",
+        "-I${workspaceFolder}\\downloads\\OpenJDK8U-jdk_x64_windows_hotspot_8u514b01\\jdk8u514-b01\\include\\win32",
+        "-o",
+        "${workspaceFolder}\\build\\stage\\engine\\engine.dll",
+        "${workspaceFolder}\\native\\engine_stub.cpp"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": "$gcc",
+      "group": "build"
+    },
+    {
+      // One-time setup: creates build/stage/engine (where the JAR and DLLs go) and copies the JDK 8's jre folder to build/stage/runtime.
+      // engine is created here so the tasks can run in any order: "Build engine JAR" creates it,
+      // but g++ ("Build stub DLL") fails if its output folder is missing, and the real DLLs are copied in by hand.
+      // -Force also creates build/stage, which Copy-Item needs, and does nothing if they exist.
+      // Deletes the old runtime first, so the new one is not nested inside it.
+      "label": "Set up stage (Java runtime)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "New-Item -ItemType Directory -Force build\\stage\\engine | Out-Null; Remove-Item -Recurse -Force build\\stage\\runtime -ErrorAction SilentlyContinue; Copy-Item -Recurse downloads\\OpenJDK8U-jdk_x64_windows_hotspot_8u514b01\\jdk8u514-b01\\jre build\\stage\\runtime"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": "build"
+    }
+  ]
+}

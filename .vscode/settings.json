@@ -1,0 +1,19 @@
+{
+  "java.configuration.runtimes": [
+    { "name": "JavaSE-1.8", 
+    "path": "${workspaceFolder}\\downloads\\OpenJDK8U-jdk_x64_windows_hotspot_8u514b01\\jdk8u514-b01", 
+    "default": true }
+  ],
+  "java.project.sourcePaths": ["java/src"],
+  "java.project.outputPath": "build/classes",
+  "java.project.exportJar.targetPath": "${workspaceFolder}/build/stage/engine/engine.jar",
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportUnknownMemberType": "warning",
+    "reportUnknownParameterType": "warning",
+    "reportUnknownArgumentType": "warning",
+    "reportUnknownVariableType": "none"
+  },
+  "terminal.integrated.env.windows": {
+  "PYTHONDONTWRITEBYTECODE": "1"
+}
+}
