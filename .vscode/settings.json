@@ -14,6 +14,12 @@
     "reportUnknownVariableType": "none"
   },
   "terminal.integrated.env.windows": {
-  "PYTHONDONTWRITEBYTECODE": "1"
-}
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",  // Shift+Alt+F formats with Ruff
+    "editor.formatOnSave": true,  // also format with Ruff on every save
+    "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }  // Ruff sorts imports on Ctrl+S
+  }
 }

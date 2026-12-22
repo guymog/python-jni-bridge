@@ -1,0 +1,23 @@
+# Ruff: linter (style and bug checks), import sorter and formatter for the Python code.
+# Files ignored by git (build, downloads, .venv) are skipped automatically.
+
+line-length = 100
+target-version = "py312"
+src = ["python"]  # config and engine_client are this project's own modules (sorted after the standard library)
+
+[lint]
+select = [
+    "E", "W",   # pycodestyle: PEP 8 layout
+    "F",        # Pyflakes: unused imports and variables, undefined names
+    "I",        # isort: import order
+    "N",        # pep8-naming: CapWords classes, snake_case functions and variables
+    "D",        # pydocstyle: docstrings (Google style, see below)
+    "B",        # flake8-bugbear: common bug patterns
+    "UP",       # pyupgrade: newer syntax where the Python version allows it
+    "SIM",      # flake8-simplify: simpler equivalent code
+    "PL",       # Pylint's rules
+    "RUF",      # Ruff's own rules
+]
+
+[lint.pydocstyle]
+convention = "google"

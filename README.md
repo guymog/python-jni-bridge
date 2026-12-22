@@ -1,4 +1,4 @@
-# Python + Java (JNI) app
+# python-jni-bridge
 
 Python starts one long-lived Java process and sends it any number of inputs over stdin.
 Java passes each input to a function in a JNI DLL and writes the result to stdout.
@@ -31,14 +31,23 @@ Neither needs Java to be installed.
 ## Requirements
 
 - 64-bit Windows.
-- The JDK 8 and WinLibs g++ in `downloads` (paths are set in `.vscode/tasks.json` and
-  `.vscode/settings.json`; update them there when changing versions).
+- The JDK 8 and WinLibs g++ in `downloads` (their folder names are written in
+  `.vscode/tasks.json`, `.vscode/settings.json` and `.vscode/c_cpp_properties.json`;
+  update them there when changing versions).
 - Python 3.12 with a project virtual environment that has PyInstaller:
   ```powershell
   python -m venv .venv
   .venv\Scripts\pip install -r python\requirements-build.txt
   ```
-- VS Code with the Extension Pack for Java and the Python extension.
+- VS Code with the extensions listed in `.vscode/extensions.json`. VS Code offers to install
+  missing ones; to see them, type `@recommended` in the Extensions view. Offline, install the
+  `.vsix` files from `downloads/vscode extensions` (Extensions view, ⋯ → Install from VSIX…),
+  Language Support for Java first.
+
+## Code style
+
+Python is checked and formatted by Ruff (rules in `ruff.toml`): VS Code formats each file and
+sorts its imports on save, and shows rule violations as you type. Pylance checks types.
 
 ## Building (VS Code tasks)
 
@@ -71,18 +80,22 @@ Close the app before building: a running `App.exe` cannot be replaced.
 
 ```python
 from config import ENGINE_DLL, ENGINE_JAR
-from engine_client import EngineClient
+from engine_client import EngineClient, EngineRequestError
 
 client = EngineClient(str(ENGINE_JAR), str(ENGINE_DLL))
 try:
-    result = client.run(1, 2, 3, 4, 5, 6, 7, 8)  # -> list[float]
+    try:
+        result = client.run(1, 2, 3, 4, 5, 6, 7, 8)  # -> list[float]
+    except EngineRequestError as error:
+        print(f"Input rejected: {error}")  # the client can still be used
 finally:
     client.close()
 ```
 
-- `RuntimeError` with Java's message: that input failed; the client can still be used.
-- `RuntimeError("Unexpected reply...")`, `OSError` or `ValueError`: Java stopped or broke the
-  protocol. The client is closed; create a new one.
+- `EngineRequestError`: Java or the DLL rejected that request (an `ERR` reply). Java keeps
+  running, so the client can still be used.
+- `RuntimeError`, `OSError` or `ValueError`: Java stopped or broke the protocol. The client is
+  closed; create a new one.
 
 ## Protocol
 

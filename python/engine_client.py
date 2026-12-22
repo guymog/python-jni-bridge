@@ -14,6 +14,7 @@ Example:
     wrapper.close()
 """
 
+from contextlib import suppress
 from subprocess import CREATE_NO_WINDOW, DEVNULL, PIPE, Popen, TimeoutExpired
 from typing import IO
 
@@ -70,10 +71,10 @@ class EngineClient:
             raise  # re-raise the error currently being handled
 
     def _send_line(self, line: str) -> str:
-        """Send one request line to Java and wait for its reply.
+        r"""Send one request line to Java and wait for its reply.
 
         Args:
-            line: The complete request, ending in a newline, e.g. "RUN 1,2,3\\n".
+            line: The complete request, ending in a newline, e.g. "RUN 1,2,3\n".
 
         Returns:
             The body of Java's reply, without its status word, e.g. "2.0,4.0,6.0".
@@ -142,10 +143,8 @@ class EngineClient:
         Closing Java's input makes it exit; if it has not exited after 5 seconds, it is killed.
         Safe to call more than once. The object cannot be used afterwards.
         """
-        try:
+        with suppress(OSError):  # OSError: Java has already exited
             self._stdin.close()  # Java sees the end of its input and exits
-        except OSError:
-            pass  # Java has already exited
         try:
             self._java_process.wait(timeout=5)
         except TimeoutExpired:

@@ -1,0 +1,15 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "WinLibs g++ (JNI)",
+      "compilerPath": "${workspaceFolder}/downloads/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3/mingw64/bin/g++.exe",
+      "intelliSenseMode": "windows-gcc-x64",
+      "includePath": [
+        "${workspaceFolder}/native/**",
+        "${workspaceFolder}/downloads/OpenJDK8U-jdk_x64_windows_hotspot_8u514b01/jdk8u514-b01/include",
+        "${workspaceFolder}/downloads/OpenJDK8U-jdk_x64_windows_hotspot_8u514b01/jdk8u514-b01/include/win32"
+      ]
+    }
+  ]
+}
