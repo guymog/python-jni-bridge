@@ -34,11 +34,17 @@ Neither needs Java to be installed.
 - The JDK 8 and WinLibs g++ in `downloads` (their folder names are written in
   `.vscode/tasks.json`, `.vscode/settings.json` and `.vscode/c_cpp_properties.json`;
   update them there when changing versions).
-- Python 3.12 with a project virtual environment that has PyInstaller:
+- Python 3.14.11 with a project virtual environment that has PyInstaller:
   ```powershell
-  python -m venv .venv
-  .venv\Scripts\pip install -r python\requirements-build.txt
+  py -3.14 -m venv .venv
+  .venv\Scripts\python.exe -m pip install -r python\requirements-build.txt
   ```
+  Offline, install from wheels downloaded beforehand into `downloads\wheels`:
+  ```powershell
+  .venv\Scripts\python.exe -m pip download -r python\requirements-build.txt -d downloads\wheels
+  .venv\Scripts\python.exe -m pip install --no-index --find-links downloads\wheels -r python\requirements-build.txt
+  ```
+  The first command runs on a PC with internet, the second on the PC without it.
 - VS Code with the extensions listed in `.vscode/extensions.json`. VS Code offers to install
   missing ones; to see them, type `@recommended` in the Extensions view. Offline, install the
   `.vsix` files from `downloads/vscode extensions` (Extensions view, ⋯ → Install from VSIX…),

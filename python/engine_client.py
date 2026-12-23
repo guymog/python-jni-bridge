@@ -93,7 +93,7 @@ class EngineClient:
         # OSError: Java has exited, so writing to it failed.
         # ValueError: Java's reply is not valid UTF-8 (UnicodeDecodeError),
         # or the object was used after close().
-        except (OSError, ValueError):
+        except OSError, ValueError:
             self.close()
             raise
         if not reply.startswith(("OK ", "READY ", "ERR ")):

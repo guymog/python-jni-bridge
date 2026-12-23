@@ -16,6 +16,7 @@
   "terminal.integrated.env.windows": {
     "PYTHONDONTWRITEBYTECODE": "1"
   },
+  "terminal.integrated.defaultProfile.windows": "Command Prompt",
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",  // Shift+Alt+F formats with Ruff

@@ -2,7 +2,7 @@
 # Files ignored by git (build, downloads, .venv) are skipped automatically.
 
 line-length = 100
-target-version = "py312"
+target-version = "py314"
 src = ["python"]  # config and engine_client are this project's own modules (sorted after the standard library)
 
 [lint]
