@@ -1,7 +1,7 @@
 {
   // Extensions this project uses. VS Code offers to install any that are missing.
   // Show these in Extensions view by typing @recommended
-  // Offline: install them from downloads/vscode extensions (Extensions view, ⋯ → Install from VSIX…),
+  // Offline: install them from downloads/vscode/extensions (Extensions view, ⋯ → Install from VSIX…),
   // Language Support for Java (redhat.java) before the other Java extensions.
   "recommendations": [
     // Python
@@ -14,7 +14,11 @@
     "vscjava.vscode-java-dependency",
     "vscjava.vscode-java-debug",
     // C++ (only for editing native/engine_stub.cpp)
-    "ms-vscode.cpptools"
+    "ms-vscode.cpptools",
+    // Inno Setup (installer/app.iss: syntax colouring and the "innosetup: compile script" task)
+    "chouzz.vscode-innosetup",
+    // Markdown (the formatter settings.json uses for .md files)
+    "yzhang.markdown-all-in-one"
   ],
   // Replaced by Ruff, so not wanted in this project.
   "unwantedRecommendations": [

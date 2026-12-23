@@ -1,4 +1,5 @@
 {
+  // JAVA settings
   "java.configuration.runtimes": [
     { "name": "JavaSE-1.8", 
     "path": "${workspaceFolder}\\downloads\\OpenJDK8U-jdk_x64_windows_hotspot_8u514b01\\jdk8u514-b01", 
@@ -7,20 +8,59 @@
   "java.project.sourcePaths": ["java/src"],
   "java.project.outputPath": "build/classes",
   "java.project.exportJar.targetPath": "${workspaceFolder}/build/stage/engine/engine.jar",
+  // PYTHON settings
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.analysis.diagnosticSeverityOverrides": {
     "reportUnknownMemberType": "warning",
     "reportUnknownParameterType": "warning",
     "reportUnknownArgumentType": "warning",
     "reportUnknownVariableType": "none"
   },
-  "terminal.integrated.env.windows": {
-    "PYTHONDONTWRITEBYTECODE": "1"
-  },
-  "terminal.integrated.defaultProfile.windows": "Command Prompt",
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",  // Shift+Alt+F formats with Ruff
     "editor.formatOnSave": true,  // also format with Ruff on every save
     "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }  // Ruff sorts imports on Ctrl+S
-  }
+  },
+  // INNO settings
+  "innosetup.pathToIscc": "C:\\Program Files\\Inno Setup 7\\ISCC.exe",
+  "innosetup.scriptPath": "installer\\app.iss",
+  // MARKDOWN settings
+  "[markdown]": {
+  "editor.defaultFormatter": "yzhang.markdown-all-in-one",
+  "editor.formatOnSave": true
+  },
+  // TERMINAL settings
+  "terminal.integrated.defaultProfile.windows": "Command Prompt",
+  "terminal.integrated.env.windows": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  // SPELLING settings (Code Spell Checker): correct words its dictionaries don't know
+  "cSpell.words": [
+    "autopf",
+    "createallsubdirs",
+    "creationflags",
+    "docstrings",
+    "filesandordirs",
+    "ignoreversion",
+    "Inno",
+    "ISCC",
+    "isort",
+    "jdouble",
+    "JNICALL",
+    "JNIEXPORT",
+    "jobject",
+    "jsize",
+    "LOCALAPPDATA",
+    "lzma",
+    "pycache",
+    "pycodestyle",
+    "pydocstyle",
+    "pyflakes",
+    "pyinstaller",
+    "pylint",
+    "pyupgrade",
+    "recursesubdirs",
+    "uninstallexe",
+    "venv"
+  ]
 }
