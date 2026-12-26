@@ -9,16 +9,20 @@ Python and Java exchange one UTF-8 line each way:
     (any failure)     ->  ERR <message>
 
 Example:
-    wrapper = EngineClient(jar_path, dll_path)
-    result = wrapper.run(1, 2, 3, 4, 5, 6, 7, 8)
-    wrapper.close()
+    client = EngineClient(jar_path, dll_path)
+    result = client.run(1, 2, 3, 4, 5, 6, 7, 8)
+    client.close()
 """
 
+import logging
+import math
 from contextlib import suppress
-from subprocess import CREATE_NO_WINDOW, DEVNULL, PIPE, Popen, TimeoutExpired
+from subprocess import PIPE, Popen, TimeoutExpired  # CREATE_NO_WINDOW, DEVNULL
 from typing import IO
 
 from config import JAVA_EXE
+
+logger = logging.getLogger(__name__)
 
 
 class EngineRequestError(RuntimeError):
@@ -53,17 +57,19 @@ class EngineClient:
         """
         self._java_process: Popen[str] = Popen(
             args=[str(JAVA_EXE), "-jar", absolute_jar_path],
-            stdin=PIPE,
-            stdout=PIPE,
-            stderr=DEVNULL,
+            stdin=PIPE,  # protocol stream: Python sends requests
+            stdout=PIPE,  # protocol stream: Java replies, which must never reach the console
+            stderr=None,  # Java will use the same stderr as the Python app (which is the console)
             encoding="utf-8",
-            creationflags=CREATE_NO_WINDOW,
+            # No CREATE_NO_WINDOW: Java joins the app's console (no new window opens).
+            # A --windowed app has no console: without the flag, Java opens a console of its own.
+            # creationflags=CREATE_NO_WINDOW,
         )
         assert self._java_process.stdin is not None
         assert self._java_process.stdout is not None
         self._stdin: IO[str] = self._java_process.stdin
         self._stdout: IO[str] = self._java_process.stdout
-        print(f"Started Java process with PID {self._java_process.pid}")
+        logger.info("Started Java process with PID %s", self._java_process.pid)
         try:
             self._load(absolute_dll_path)
         except BaseException:  # LOAD failed, close Java
@@ -114,26 +120,30 @@ class EngineClient:
             EngineRequestError: The DLL could not be loaded. Java keeps running, with no DLL loaded.
             Others: See _send_line(); for those, Java is closed.
         """
-        print(self._send_line(f"LOAD {absolute_dll_path}\n"))
+        logger.info("Loaded %s", self._send_line(f"LOAD {absolute_dll_path}\n"))
 
     def run(self, *args: float) -> list[float]:
         """Run the loaded DLL's function on the given values.
 
         Args:
             *args: The input values, as separate arguments (what the DLL expects).
-                Example: wrapper.run(1, 2, 3), or with a list: wrapper.run(*values).
+                Example: client.run(1, 2, 3), or with a list: client.run(*values).
 
         Returns:
             The values the DLL returned; an empty list if it returned none.
 
         Raises:
-            EngineRequestError: Java or the DLL rejected the input. Java keeps running, so run()
-                can be called again.
+            EngineRequestError: The input was rejected: by Python, before sending, if a value is
+                NaN or infinite; otherwise by Java or the DLL. Java keeps running, so run() can
+                be called again.
+            TypeError: A value is not a number (nothing is sent; Java keeps running).
             RuntimeError: Java stopped or replied unexpectedly.
             OSError, ValueError: Java had exited, its reply could not be decoded, or the object
                 was already closed.
             For RuntimeError, OSError and ValueError, Java is closed; create a new object.
         """
+        if not all(map(math.isfinite, args)):
+            raise EngineRequestError(f"non-finite input argument: {args}")
         output_line = self._send_line(f"RUN {','.join(map(str, args))}\n")
         return [float(value) for value in output_line.split(",")] if output_line else []
 

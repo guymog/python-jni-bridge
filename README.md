@@ -9,6 +9,7 @@ python/      the app: main.py (entry point), engine_client.py (talks to Java), c
 java/src/    the Java process (packed into engine.jar)
 native/      stub DLL source, for testing without the real DLLs
 installer/   Inno Setup script
+assets/      app.ico: the icon of App.exe (and its shortcut and taskbar button) and of the installer
 downloads/   everything needed to build offline: JDK 8, g++, Inno Setup,
              python/ (installer and wheels), vscode/ (installer and extensions)
 build/       generated, see below
@@ -94,8 +95,21 @@ finally:
     client.close()
 ```
 
-- `EngineRequestError`: Java or the DLL rejected that request (an `ERR` reply). Java keeps running, so the client can still be used.
+- `EngineRequestError`: the request was rejected, so the client can still be used. Either Python
+  rejected it before sending (a value is NaN or infinite), or Java or the DLL did (an `ERR` reply).
+- `TypeError`: a value is not a number; nothing was sent, and the client can still be used.
 - `RuntimeError`, `OSError` or `ValueError`: Java stopped or broke the protocol. The client is closed; create a new one.
+
+### Messages and the console
+
+- `engine_client` reports through `logging` (`logging.getLogger(__name__)`) and never sets it
+  up; the app does, once at start-up (`logging.basicConfig` in `main.py`), and so decides where
+  messages go and which levels are shown.
+- Java writes its errors to the app's console (`stderr=None` in `Popen`). Stack traces appear
+  only for unexpected errors: a rejected input (`IllegalArgumentException`) only gets its `ERR`
+  reply, so a long run with many rejected inputs does not flood the console.
+- Java has no window of its own: it joins the app's console. A `--windowed` build (no console)
+  must put `creationflags=CREATE_NO_WINDOW` back, and should send Java's stderr to a log file.
 
 ## Protocol
 
@@ -115,7 +129,10 @@ Each DLL gets its own subclass of `Base` in `java/src/com/example/engine`, like 
 1. Its `native` method must match the DLL's exported function:
    `Java_<package>_<class>_<method>`, with dots replaced by underscores,
    e.g. `Java_com_example_engine_Child_nativeRun`.
-2. Its `run` checks the number of inputs and calls the native method.
+2. Its `run` checks the input and calls the native method. It rejects bad input (such as the
+   wrong number of values) by throwing `IllegalArgumentException`: that input then gets an `ERR`
+   reply without a stack trace. Any other exception also prints its stack trace to the console,
+   for every input it happens to.
 3. Add a `case "<file name>.dll":` for it in `Main.load`.
 
 The DLL must be 64-bit and work with Java 8. Any DLLs it depends on must also go in `engine/`.

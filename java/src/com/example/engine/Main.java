@@ -21,7 +21,8 @@ import java.nio.charset.StandardCharsets;
  *   ERR message       the request failed; the process keeps running
  * The process exits when stdin is closed.
  */
-public class Main {
+public class Main
+{
 
     /** The loaded DLL, or null if there is none. */
     private static Base base = null;
@@ -29,14 +30,14 @@ public class Main {
     public static void main(String[] args) throws IOException
     {
         // Keep stdout for replies; anything else that prints from Java goes to stderr.
-        // 'out' stays open until the process exits, so it is never closed explicitly (Windows cleans it up when the process exists, so this is harmless).
+        // 'out' stays open until the process exits, so it is never closed explicitly (Windows cleans it up when the process exits, so this is harmless).
         @SuppressWarnings("resource")
         OutputStream out = new FileOutputStream(FileDescriptor.out); // FileDescriptor.out is the process's actual stdout.
         System.setOut(System.err); // System.out is what Java code normally prints to; we make it print to stderr instead (to not interfere with the protocol on stdout).
 
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         String inputLine;
-        
+
         while ((inputLine = reader.readLine()) != null)
         {
             String reply;
@@ -47,11 +48,16 @@ public class Main {
             catch (Exception | LinkageError e)
             {
                 // LinkageError includes UnsatisfiedLinkError: the DLL cannot be loaded, or does not export the expected function.
-                e.printStackTrace();  // print the error to stderr for debugging, but do not crash the process.
-                reply = "ERR " + e;  // for stdout (one line: exception type and message, not the stack trace).
+                // A rejected input (IllegalArgumentException, which includes NumberFormatException) is expected,
+                // and its ERR reply says enough: printing its stack trace too would flood the console in a long run.
+                if (!(e instanceof IllegalArgumentException))
+                {
+                    e.printStackTrace();  // unexpected: print the details to stderr for debugging, but do not crash the process.
+                }
+                // for stdout (one line: exception type and message, not the stack trace).
+                // A reply must stay on one line, whatever an error message contains.
+                reply = ("ERR " + e).replaceAll("[\\r\\n]+", " ");
             }
-            // A reply must stay on one line, whatever an error message contains.
-            reply = reply.replaceAll("[\\r\\n]+", " ");
             out.write((reply + "\n").getBytes(StandardCharsets.UTF_8));
             out.flush();
         }

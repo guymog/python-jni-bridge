@@ -52,6 +52,7 @@
     "jsize",
     "LOCALAPPDATA",
     "lzma",
+    "Popen",
     "pycache",
     "pycodestyle",
     "pydocstyle",

@@ -45,6 +45,7 @@
         "--name", "App",
         "--paths", "${workspaceFolder}\\python",  // where main.py's imports are found
         "--contents-directory", "lib",
+        "--icon", "${workspaceFolder}\\assets\\app.ico",  // App.exe's icon (also used by its shortcut, taskbar and console)
         "--distpath", "${workspaceFolder}\\build\\work\\dist",
         "--workpath", "${workspaceFolder}\\build\\work\\pyinstaller",
         "--specpath", "${workspaceFolder}\\build\\work",

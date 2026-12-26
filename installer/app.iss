@@ -34,8 +34,10 @@ Compression=lzma2
 SolidCompression=yes
 ; Use the newer look for the installer windows
 WizardStyle=modern
-; Icon shown beside the app in Windows' installed apps list
+; Icon shown beside the app in Windows' installed apps list (App.exe's own icon, from assets\app.ico)
 UninstallDisplayIcon={app}\{#AppExe}
+; Icon of the installer itself (AppSetup.exe), relative to the .iss file
+SetupIconFile=..\assets\app.ico
 
 [InstallDelete]
 ; Remove files from an older version that the new one no longer ships.
